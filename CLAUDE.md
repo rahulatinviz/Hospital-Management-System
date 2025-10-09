@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Java EE web application for hospital management using JSP, Servlets, Hibernate ORM, and Oracle Database. The system supports multiple user roles (Admin, Doctor, Receptionist, Pharmacist, Accountant, Nurse) with role-specific dashboards and functionality.
+Java EE web application for hospital management using JSP, Servlets, Hibernate ORM, and MySQL Database. The system supports multiple user roles (Admin, Doctor, Receptionist, Pharmacist, Accountant, Nurse) with role-specific dashboards and functionality.
 
 **Demo:** https://mboot.herokuapp.com
 
@@ -13,7 +13,8 @@ Java EE web application for hospital management using JSP, Servlets, Hibernate O
 - Java 8
 - Java EE 7 (Servlets, JSP)
 - Hibernate 4.3.1 (ORM)
-- Oracle JDBC Driver (ojdbc6 11.2.0.3)
+- MySQL 8.0+ (Primary database)
+- MySQL Connector/J 8.0.33 (JDBC driver)
 - Jasper Reports 6.2.0 (for PDF reports)
 - Maven (dependency management)
 - JSTL 1.2
@@ -70,10 +71,30 @@ Package the WAR file and deploy to Tomcat or JBoss:
 
 ### Database Configuration
 
-Configure Oracle database connection in `src/main/resources/hibernate.cfg.xml`:
-- Default URL: `jdbc:oracle:thin:@127.0.0.1:1521:orcl`
-- Default username/password: `hadeel/hadeel`
+**Current Configuration: MySQL**
+
+The application is configured to use MySQL database in `src/main/resources/hibernate.cfg.xml`:
+- Database: `hospital_db`
+- URL: `jdbc:mysql://localhost:3306/hospital_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true`
+- Username: `root`
+- Password: `12345678`
+- Dialect: MySQL5Dialect
 - Schema auto-update enabled: `hibernate.hbm2ddl.auto=update`
+
+**Database Setup Instructions:**
+
+1. Ensure MySQL server is installed and running on `localhost:3306`
+2. Ensure MySQL root password is set to `12345678`
+3. Run the database setup script:
+   ```bash
+   mysql -u root -p < database-setup.sql
+   ```
+   Enter password `12345678` when prompted
+
+4. All tables will be automatically created by Hibernate on first application run
+
+**Tables automatically created:**
+Employee, Patient, Room, RoomType, BookBed, Drug, SelledDrug, Disease, Message, Category, ShiftTime, NurseServiceTime, BloodGroup, Lab, Xray, NextOfKin, Qualification, WorkExperince
 
 ### Web Application Structure
 

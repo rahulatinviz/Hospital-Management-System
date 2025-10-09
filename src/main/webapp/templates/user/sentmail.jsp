@@ -55,17 +55,32 @@
                                 %>
 
                                 <tr><td>
-                                        
+
                                             <div class="card">
                                                 <div class="card-header"
                                                      data-background-color="green">
-                                                    <h4><%=message.getToEmployee().getFirstName()%> <%=message.getToEmployee().getFatherName()%> <%=message.getToEmployee().getFamilyName()%></h4>
+                                                    <%
+                                                        // Message can be sent to Employee OR Patient, check which one
+                                                        if (message.getToEmployee() != null) {
+                                                    %>
+                                                        <h4>To: <%=message.getToEmployee().getFirstName()%> <%=message.getToEmployee().getFatherName()%> <%=message.getToEmployee().getFamilyName()%> (Employee)</h4>
+                                                    <%
+                                                        } else if (message.getPatient() != null) {
+                                                    %>
+                                                        <h4>To: <%=message.getPatient().getName()%> <%=message.getPatient().getFatherName()%> <%=message.getPatient().getFamilyName()%> (Patient)</h4>
+                                                    <%
+                                                        } else {
+                                                    %>
+                                                        <h4>To: Unknown Recipient</h4>
+                                                    <%
+                                                        }
+                                                    %>
                                                 </div>
                                                 <div class="card-content">
-                                                    <h4 class="title"><%=message.getPatient().getName()%> <%=message.getPatient().getFatherName()%> <%=message.getPatient().getFamilyName()%></h4>
+                                                    <h4 class="title">Subject: <%=message.getSubject()%></h4>
                                                     <p class="category">
                                                         <span class="text-success"><i
-                                                                class="fa fa-long-arrow-up"></i> <%=message.getSubject()%> </span> <%=message.getMessageBody()%>
+                                                                class="fa fa-long-arrow-up"></i> Message </span> <%=message.getMessageBody()%>
 
                                                     </p>
                                                 </div>

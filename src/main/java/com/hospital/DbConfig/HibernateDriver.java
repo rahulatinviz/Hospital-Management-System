@@ -30,6 +30,9 @@ public class HibernateDriver implements Serializable {
 	}
 
 	public void openSession() {
+		if (session != null && session.isOpen()) {
+			session.close();
+		}
 		session = HibernateUtil.getSessionFactory().openSession();
 		setTransaction(getSession().beginTransaction());
 	}
@@ -38,8 +41,12 @@ public class HibernateDriver implements Serializable {
 	
 	public void closeSession()
     {
-       transaction.commit();
-       session.close();
+       if (transaction != null && transaction.isActive()) {
+           transaction.commit();
+       }
+       if (session != null && session.isOpen()) {
+           session.close();
+       }
     }
 	
 	public void roleBack()

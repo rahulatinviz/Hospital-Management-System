@@ -89,12 +89,19 @@
             <artifactId>hibernate-jpa-2.1-api</artifactId>
             <version>1.0.0.Final</version>
         </dependency>
-        <!-- Oracle JDBC Driver - using ojdbc8 from Maven Central -->
-        <!-- If you need ojdbc6, you must install it manually to your local Maven repository -->
+        <!-- MySQL JDBC Driver (Primary database) -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+
+        <!-- Oracle JDBC Driver (Optional - for Oracle database support) -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc8</artifactId>
             <version>19.8.0.0</version>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

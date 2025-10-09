@@ -57,19 +57,22 @@
 
 								<tr>
 									<td>
-									
-									
+
+
 									<a href="Process?action=ViewMessage&messageID=<%=message.getMessageId()%>">
 											<div class="card">
 												<div class="card-header"
 													data-background-color="<%if (message.isMessageStatus()) {%>green<%}%><%else {%>red<%}%>">
-													<h6><%=message.getFromEmployee().getFirstName()%>
+													<%
+														// Display sender (always fromEmployee)
+														if (message.getFromEmployee() != null) {
+													%>
+													<h6>From: <%=message.getFromEmployee().getFirstName()%>
 														<%=message.getFromEmployee().getFatherName()%>
 														<%=message.getFromEmployee().getFamilyName()%></h6>
-
-													<h7 class="title"><%=message.getPatient().getName()%>
-														<%=message.getPatient().getFatherName()%>
-														<%=message.getPatient().getFamilyName()%></h7>
+													<%
+														}
+													%>
 
 													<h7> <i class="fa fa-long-arrow-up"></i> <%=message.getSubject()%>
 													<p align="right">

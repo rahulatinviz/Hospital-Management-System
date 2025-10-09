@@ -216,8 +216,10 @@ public class HospitalService extends HibernateDriver
         List<EmployeeStatatistic> employeeStatatistics = null;
         try {
             openSession();
-            String sql = "select type,count(employeeId) \"number\" From Employee GROUP By type";
-            SQLQuery query = getSession().createSQLQuery(sql).addScalar("type").addScalar("number");
+            String sql = "select type,count(employeeId) as number From Employee GROUP By type";
+            SQLQuery query = getSession().createSQLQuery(sql)
+                    .addScalar("type", org.hibernate.type.StringType.INSTANCE)
+                    .addScalar("number", org.hibernate.type.BigDecimalType.INSTANCE);
             query.setResultTransformer(Transformers.aliasToBean(EmployeeStatatistic.class));
             employeeStatatistics = query.list();
 

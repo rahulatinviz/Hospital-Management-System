@@ -19,7 +19,8 @@
 		<div class="row">
 
 			<%
-				for (EmployeeStatatistic employeeStatatistic : employeeStatatistics) {
+				if (employeeStatatistics != null && !employeeStatatistics.isEmpty()) {
+					for (EmployeeStatatistic employeeStatatistic : employeeStatatistics) {
 			%>
 			<form action="Process?action=DownloadEmployeeReport" method="POST">
 			<div class="col-lg-3 col-md-6 col-sm-6">
@@ -58,6 +59,15 @@
 				</div>
 			</div>
 			</form>
+			<%
+					}
+				} else {
+			%>
+			<div class="col-lg-12">
+				<div class="alert alert-info">
+					<strong>No employee statistics available.</strong> Please add employees to see statistics.
+				</div>
+			</div>
 			<%
 				}
 			%>

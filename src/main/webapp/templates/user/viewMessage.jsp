@@ -39,17 +39,38 @@
 						<div class="card">
 							<div class="card-header"
 								data-background-color="gray">
-								<h6><%=selectedMessage.getFromEmployee().getFirstName()%>
+								<%
+									// Display sender
+									if (selectedMessage.getFromEmployee() != null) {
+								%>
+								<h6>From: <%=selectedMessage.getFromEmployee().getFirstName()%>
 									<%=selectedMessage.getFromEmployee().getFatherName()%>
 									<%=selectedMessage.getFromEmployee().getFamilyName()%></h6>
+								<%
+									}
+								%>
+								<%
+									// Display recipient - either employee or patient
+									if (selectedMessage.getToEmployee() != null) {
+								%>
+								<h6>To: <%=selectedMessage.getToEmployee().getFirstName()%>
+									<%=selectedMessage.getToEmployee().getFatherName()%>
+									<%=selectedMessage.getToEmployee().getFamilyName()%> (Employee)</h6>
+								<%
+									} else if (selectedMessage.getPatient() != null) {
+								%>
+								<h6>To: <%=selectedMessage.getPatient().getName()%>
+									<%=selectedMessage.getPatient().getFatherName()%>
+									<%=selectedMessage.getPatient().getFamilyName()%> (Patient)</h6>
+								<%
+									}
+								%>
 							</div>
 							<div class="card-content">
-								<h4 class="title"><%=selectedMessage.getPatient().getName()%>
-									<%=selectedMessage.getPatient().getFatherName()%>
-									<%=selectedMessage.getPatient().getFamilyName()%></h4>
+								<h4 class="title">Subject: <%=selectedMessage.getSubject()%></h4>
 								<p class="category">
 									<span class="text-success"><i
-										class="fa fa-long-arrow-up"></i> <%=selectedMessage.getSubject()%> </span>
+										class="fa fa-long-arrow-up"></i> Message </span>
 								</p>
 								<h2><%=selectedMessage.getMessageBody() %></h2>
 							</div>
