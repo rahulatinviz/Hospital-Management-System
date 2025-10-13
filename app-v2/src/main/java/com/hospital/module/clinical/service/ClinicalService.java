@@ -415,4 +415,147 @@ public class ClinicalService {
 
         return note.toString();
     }
+
+    // ========== CONTROLLER SUPPORT METHODS ==========
+
+    /**
+     * Create disease (controller method - delegates to trackDisease)
+     */
+    public DiseaseDTO createDisease(CreateDiseaseRequest request, String createdBy) {
+        log.debug("Creating disease from controller");
+        return trackDisease(request, createdBy);
+    }
+
+    /**
+     * Update disease (controller method - delegates to updateDisease with ID from request)
+     */
+    public DiseaseDTO updateDisease(UpdateDiseaseRequest request, String updatedBy) {
+        log.debug("Updating disease ID: {} from controller", request.getId());
+        return updateDisease(request.getId(), request, updatedBy);
+    }
+
+    /**
+     * Search diseases with pagination support
+     */
+    @Transactional(readOnly = true)
+    public Page<DiseaseDTO> searchDiseases(String keyword, Pageable pageable) {
+        log.debug("Searching diseases with keyword: {} and pagination", keyword);
+
+        Page<Disease> diseasesPage = diseaseRepository.searchByDiseaseNameWithPagination(keyword, pageable);
+
+        log.info("Found {} diseases matching keyword: {}", diseasesPage.getTotalElements(), keyword);
+
+        return diseasesPage.map(diseaseMapper::toDTO);
+    }
+
+    /**
+     * Diagnose patient (controller method)
+     */
+    public void diagnosePatient(Long patientId, Long diseaseId, String notes, String doctorUsername) {
+        log.debug("Diagnosing patient ID: {} with disease ID: {}", patientId, diseaseId);
+
+        // Validate patient exists
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient", "id", patientId));
+
+        // Validate disease exists
+        Disease disease = diseaseRepository.findByIdAndDeletedFalse(diseaseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Disease", "id", diseaseId));
+
+        // Validate doctor exists
+        Employee doctor = employeeRepository.findByUsernameIgnoreCaseAndDeletedFalse(doctorUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "username", doctorUsername));
+
+        // Validate doctor role
+        validateDoctorRole(doctor);
+
+        // Create disease tracking entry
+        CreateDiseaseRequest request = CreateDiseaseRequest.builder()
+                .diseaseName(disease.getDiseaseName())
+                .note(notes != null ? notes : "Diagnosed by " + doctor.getFirstName() + " " + doctor.getFamilyName())
+                .diseaseDate(java.time.LocalDate.now())
+                .patientId(patientId)
+                .employeeId(doctor.getId())
+                .build();
+
+        trackDisease(request, doctorUsername);
+
+        log.info("Patient ID: {} diagnosed with disease ID: {} by doctor: {}",
+                patientId, diseaseId, doctorUsername);
+
+        // Audit log
+        auditLogger.logAuditEvent(doctorUsername, "DIAGNOSE_PATIENT",
+                "Diagnosed patient ID: " + patientId + " with disease: " + disease.getDiseaseName());
+    }
+
+    /**
+     * Update medical record (controller method)
+     */
+    public void updateMedicalRecord(Long recordId, UpdateMedicalRecordRequest request, String doctorUsername) {
+        log.debug("Updating medical record ID: {}", recordId);
+
+        // Find the disease record
+        Disease disease = diseaseRepository.findByIdAndDeletedFalse(recordId)
+                .orElseThrow(() -> new ResourceNotFoundException("Medical Record", "id", recordId));
+
+        // Validate doctor
+        Employee doctor = employeeRepository.findByUsernameIgnoreCaseAndDeletedFalse(doctorUsername)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "username", doctorUsername));
+
+        validateDoctorRole(doctor);
+
+        // Update the disease/medical record
+        if (request.getDiagnosis() != null) {
+            disease.setDiseaseName(request.getDiagnosis());
+        }
+
+        if (request.getMedicalNotes() != null || request.getTreatmentPlan() != null) {
+            String note = buildMedicalNote(request);
+            disease.setNote(disease.getNote() != null ? disease.getNote() + "\n" + note : note);
+        }
+
+        diseaseRepository.save(disease);
+
+        log.info("Medical record ID: {} updated by doctor: {}", recordId, doctorUsername);
+
+        // Audit log
+        auditLogger.logAuditEvent(doctorUsername, "UPDATE_MEDICAL_RECORD",
+                "Updated medical record ID: " + recordId);
+    }
+
+    /**
+     * Record doctor operation (controller method)
+     */
+    public void recordDoctorOperation(DoctorOperationRequest request, String doctorUsername) {
+        log.debug("Recording doctor operation for patient ID: {} by doctor ID: {}",
+                request.getPatientId(), request.getDoctorId());
+
+        // Validate patient exists
+        Patient patient = patientRepository.findById(request.getPatientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Patient", "id", request.getPatientId()));
+
+        // Validate doctor exists
+        Employee doctor = employeeRepository.findById(request.getDoctorId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee", "id", request.getDoctorId()));
+
+        validateDoctorRole(doctor);
+
+        // Create disease/operation tracking entry
+        CreateDiseaseRequest diseaseRequest = CreateDiseaseRequest.builder()
+                .diseaseName("Medical Operation")
+                .note("Doctor operation recorded by " + doctor.getFirstName() + " " + doctor.getFamilyName())
+                .diseaseDate(java.time.LocalDate.now())
+                .patientId(request.getPatientId())
+                .employeeId(request.getDoctorId())
+                .build();
+
+        trackDisease(diseaseRequest, doctorUsername);
+
+        log.info("Doctor operation recorded for patient ID: {} by doctor ID: {}",
+                request.getPatientId(), request.getDoctorId());
+
+        // Audit log
+        auditLogger.logAuditEvent(doctorUsername, "RECORD_OPERATION",
+                "Recorded operation for patient ID: " + request.getPatientId());
+    }
 }

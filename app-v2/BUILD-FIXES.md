@@ -1,5 +1,7 @@
 # Build Fixes - October 13, 2025
 
+> **Note:** For complete build status and next steps, see [BUILD-STATUS.md](BUILD-STATUS.md)
+
 ## Issues Fixed
 
 ### 1. Java Version Mismatch

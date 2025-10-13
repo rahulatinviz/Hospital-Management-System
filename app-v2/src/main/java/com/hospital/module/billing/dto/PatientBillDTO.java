@@ -18,6 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 public class PatientBillDTO {
 
+    private Long id;
     private Long patientId;
     private String patientName;
     private String patientPhone;

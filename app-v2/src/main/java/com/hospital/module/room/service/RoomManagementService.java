@@ -124,4 +124,27 @@ public class RoomManagementService {
     public Page<RoomDTO> getAllRooms(Pageable pageable) {
         return roomRepository.findAll(pageable).map(roomMapper::toDTO);
     }
+
+    /**
+     * Get available rooms with optional room type filter
+     */
+    @Transactional(readOnly = true)
+    public java.util.List<RoomDTO> getAvailableRooms(Long roomTypeId) {
+        log.debug("Getting available rooms with room type filter: {}", roomTypeId);
+
+        java.util.List<Room> availableRooms;
+        if (roomTypeId != null) {
+            // Filter by room type
+            availableRooms = roomRepository.findAllAvailableRooms().stream()
+                    .filter(room -> room.getRoomType().getId().equals(roomTypeId))
+                    .collect(java.util.stream.Collectors.toList());
+        } else {
+            // Get all available rooms
+            availableRooms = roomRepository.findAllAvailableRooms();
+        }
+
+        return availableRooms.stream()
+                .map(roomMapper::toDTO)
+                .collect(java.util.stream.Collectors.toList());
+    }
 }

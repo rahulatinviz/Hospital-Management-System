@@ -425,4 +425,51 @@ public class BedManagementService {
         private Integer activeBookings;
         private Double occupancyRate;
     }
+
+    // ========== CONTROLLER SUPPORT METHODS ==========
+
+    /**
+     * Discharge patient (controller method)
+     */
+    public BookBedDTO dischargePatient(Long bookingId, String dischargedBy) {
+        log.debug("Discharging patient with booking ID: {}", bookingId);
+
+        // Find existing booking
+        BookBed booking = bookBedRepository.findByIdAndDeletedFalse(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("BookBed", "id", bookingId));
+
+        // Check if already discharged
+        if (Boolean.FALSE.equals(booking.getStatus())) {
+            throw new BusinessRuleViolationException("Patient already discharged");
+        }
+
+        // Release bed
+        Room room = roomRepository.findByIdForUpdate(booking.getRoom().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Room", "id", booking.getRoom().getId()));
+
+        room.releaseBed();
+        roomRepository.save(room);
+
+        // Update booking status
+        booking.setStatus(false);
+        BookBed updatedBooking = bookBedRepository.save(booking);
+
+        log.info("Patient discharged successfully. Booking ID: {}, Room: {}",
+                bookingId, room.getRoomNumber());
+
+        // Audit log
+        auditLogger.logAuditEvent(dischargedBy, "DISCHARGE_PATIENT",
+                "Discharged patient from booking ID: " + bookingId);
+
+        return bookBedMapper.toDTO(updatedBooking);
+    }
+
+    /**
+     * Get bookings by patient (controller method)
+     */
+    @Transactional(readOnly = true)
+    public List<BookBedDTO> getBookingsByPatient(Long patientId) {
+        log.debug("Getting bookings for patient ID: {}", patientId);
+        return getPatientBookings(patientId);
+    }
 }

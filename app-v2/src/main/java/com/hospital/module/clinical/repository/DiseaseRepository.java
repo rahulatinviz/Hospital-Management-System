@@ -79,6 +79,14 @@ public interface DiseaseRepository extends JpaRepository<Disease, Long>,
     List<Disease> searchByDiseaseName(@Param("keyword") String keyword);
 
     /**
+     * Search diseases by name with pagination
+     */
+    @Query("SELECT d FROM Disease d WHERE " +
+           "LOWER(d.diseaseName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "AND d.deleted = false")
+    Page<Disease> searchByDiseaseNameWithPagination(@Param("keyword") String keyword, Pageable pageable);
+
+    /**
      * Find all patients diagnosed with a specific disease
      */
     @Query("SELECT d FROM Disease d WHERE " +

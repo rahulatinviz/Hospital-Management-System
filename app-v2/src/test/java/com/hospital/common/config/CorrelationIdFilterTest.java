@@ -27,12 +27,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @version 2.0.0
  */
 @WebMvcTest(
+        controllers = CorrelationIdFilterTest.TestController.class,
         excludeAutoConfiguration = {
                 DataSourceAutoConfiguration.class,
                 HibernateJpaAutoConfiguration.class,
                 org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration.class,
                 SecurityAutoConfiguration.class
-        })
+        },
+        useDefaultFilters = false)
 @Import({CorrelationIdFilter.class, CorrelationIdFilterTest.TestController.class})
 @TestPropertySource(properties = {
         "spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false"

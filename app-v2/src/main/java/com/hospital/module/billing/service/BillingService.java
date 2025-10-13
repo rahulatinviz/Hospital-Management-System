@@ -157,6 +157,7 @@ public class BillingService {
                 patientId, totalCharges, totalPaid, outstandingBalance);
 
         return PatientBillDTO.builder()
+                .id(patientId) // Using patientId as bill ID for simplicity
                 .patientId(patientId)
                 .patientName(patient.getName())
                 .patientPhone(patient.getPhone())
@@ -356,6 +357,7 @@ public class BillingService {
         String invoiceNumber = generateInvoiceNumber(patientId);
 
         InvoiceDTO invoice = InvoiceDTO.builder()
+                .id(patientId) // Using patientId as invoice ID for simplicity
                 .invoiceId(patientId)
                 .invoiceNumber(invoiceNumber)
                 .patientId(patientId)
@@ -484,5 +486,169 @@ public class BillingService {
      */
     private String generateInvoiceNumber(Long patientId) {
         return String.format("INV-%d-%s", patientId, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
+    }
+
+    // ========== CONTROLLER SUPPORT METHODS ==========
+
+    /**
+     * Get all patient bills (paginated)
+     */
+    @Transactional(readOnly = true)
+    public Page<PatientBillDTO> getAllBills(Pageable pageable) {
+        log.debug("Getting all patient bills - page: {}, size: {}", pageable.getPageNumber(), pageable.getPageSize());
+
+        List<Patient> patients = patientRepository.findAll();
+        List<PatientBillDTO> bills = patients.stream()
+                .map(patient -> getPatientBill(patient.getId()))
+                .collect(Collectors.toList());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), bills.size());
+        List<PatientBillDTO> pageContent = start < bills.size() ? bills.subList(start, end) : new ArrayList<>();
+
+        return new PageImpl<>(pageContent, pageable, bills.size());
+    }
+
+    /**
+     * Get bill by ID
+     */
+    @Transactional(readOnly = true)
+    public PatientBillDTO getBillById(Long id) {
+        log.debug("Getting bill by ID: {}", id);
+        return getPatientBill(id);
+    }
+
+    /**
+     * Get patient bills
+     */
+    @Transactional(readOnly = true)
+    public List<PatientBillDTO> getPatientBills(Long patientId) {
+        log.debug("Getting bills for patient ID: {}", patientId);
+        List<PatientBillDTO> bills = new ArrayList<>();
+        bills.add(getPatientBill(patientId));
+        return bills;
+    }
+
+    /**
+     * Generate patient bill
+     */
+    public PatientBillDTO generatePatientBill(Long patientId, Long bedBookingId, String generatedBy) {
+        log.debug("Generating bill for patient ID: {}", patientId);
+        auditLogger.logAuditEvent(generatedBy, "GENERATE_BILL", "Generated bill for patient ID: " + patientId);
+        return getPatientBill(patientId);
+    }
+
+    /**
+     * Get all invoices (paginated)
+     */
+    @Transactional(readOnly = true)
+    public Page<InvoiceDTO> getAllInvoices(Pageable pageable) {
+        log.debug("Getting all invoices");
+
+        List<Patient> patients = patientRepository.findAll();
+        List<InvoiceDTO> invoices = patients.stream()
+                .map(patient -> generateInvoice(patient.getId()))
+                .collect(Collectors.toList());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), invoices.size());
+        List<InvoiceDTO> pageContent = start < invoices.size() ? invoices.subList(start, end) : new ArrayList<>();
+
+        return new PageImpl<>(pageContent, pageable, invoices.size());
+    }
+
+    /**
+     * Get invoice by ID
+     */
+    @Transactional(readOnly = true)
+    public InvoiceDTO getInvoiceById(Long id) {
+        log.debug("Getting invoice by ID: {}", id);
+        return generateInvoice(id);
+    }
+
+    /**
+     * Generate invoice with username
+     */
+    public InvoiceDTO generateInvoice(Long billId, String generatedBy) {
+        log.debug("Generating invoice for bill ID: {}", billId);
+        auditLogger.logAuditEvent(generatedBy, "GENERATE_INVOICE", "Generated invoice for bill ID: " + billId);
+        return generateInvoice(billId);
+    }
+
+    /**
+     * Get all payments (paginated)
+     */
+    @Transactional(readOnly = true)
+    public Page<PaymentDTO> getAllPayments(Pageable pageable) {
+        log.debug("Getting all payments");
+
+        List<PaymentDTO> allPayments = paymentStore.values().stream()
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), allPayments.size());
+        List<PaymentDTO> pageContent = start < allPayments.size() ? allPayments.subList(start, end) : new ArrayList<>();
+
+        return new PageImpl<>(pageContent, pageable, allPayments.size());
+    }
+
+    /**
+     * Record payment (controller method)
+     */
+    public PaymentDTO recordPayment(PaymentRequest request, String processedBy) {
+        return processPayment(request, processedBy);
+    }
+
+    /**
+     * Get bill payments
+     */
+    @Transactional(readOnly = true)
+    public List<PaymentDTO> getBillPayments(Long billId) {
+        log.debug("Getting payments for bill ID: {}", billId);
+        return paymentStore.getOrDefault(billId, new ArrayList<>());
+    }
+
+    /**
+     * Calculate fees (controller method)
+     */
+    @Transactional(readOnly = true)
+    public FeeCalculationDTO calculateFees(com.hospital.module.billing.dto.FeeCalculationRequest request) {
+        log.debug("Calculating fees from request");
+        if (request.getPatientId() != null) {
+            return calculatePatientFees(request.getPatientId());
+        }
+        throw new BusinessRuleViolationException("Patient ID is required for fee calculation");
+    }
+
+    /**
+     * Get outstanding bills
+     */
+    @Transactional(readOnly = true)
+    public Page<PatientBillDTO> getOutstandingBills(Pageable pageable) {
+        log.debug("Getting outstanding bills");
+
+        List<Patient> patients = patientRepository.findAll();
+        List<PatientBillDTO> outstandingBills = patients.stream()
+                .map(patient -> getPatientBill(patient.getId()))
+                .filter(bill -> bill.getOutstandingBalance().compareTo(BigDecimal.ZERO) > 0)
+                .collect(Collectors.toList());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), outstandingBills.size());
+        List<PatientBillDTO> pageContent = start < outstandingBills.size() ?
+                outstandingBills.subList(start, end) : new ArrayList<>();
+
+        return new PageImpl<>(pageContent, pageable, outstandingBills.size());
+    }
+
+    /**
+     * Get patient outstanding balance
+     */
+    @Transactional(readOnly = true)
+    public double getPatientOutstandingBalance(Long patientId) {
+        log.debug("Getting outstanding balance for patient ID: {}", patientId);
+        PatientBillDTO bill = getPatientBill(patientId);
+        return bill.getOutstandingBalance().doubleValue();
     }
 }
