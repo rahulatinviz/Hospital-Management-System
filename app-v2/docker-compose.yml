@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-hospital_db}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-hospital_v2_db}
       MYSQL_USER: ${MYSQL_USER:-hospital_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-hospital_pass}
     ports:
@@ -34,7 +34,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-hospital_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-hospital_v2_db}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-hospital_user}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-hospital_pass}
       JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx1024m}

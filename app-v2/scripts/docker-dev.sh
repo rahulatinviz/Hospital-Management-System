@@ -69,7 +69,7 @@ case "$1" in
         ;;
     mysql)
         print_info "Opening MySQL shell..."
-        docker-compose -f docker-compose.yml -f docker-compose.dev.yml exec mysql mysql -u${MYSQL_USER:-hospital_user} -p${MYSQL_PASSWORD:-hospital_pass} ${MYSQL_DATABASE:-hospital_db}
+        docker-compose -f docker-compose.yml -f docker-compose.dev.yml exec mysql mysql -u${MYSQL_USER:-hospital_user} -p${MYSQL_PASSWORD:-hospital_pass} ${MYSQL_DATABASE:-hospital_v2_db}
         ;;
     *)
         echo "Usage: $0 {start|stop|restart|logs|clean|build|shell|mysql}"

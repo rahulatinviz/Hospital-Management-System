@@ -5,6 +5,7 @@ import com.hospital.security.service.CustomUserDetailsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -47,41 +48,36 @@ public class SecurityConfig {
     }
 
     /**
-     * Configure Security Filter Chain
+     * Configure Security Filter Chain for API (JWT-based)
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        log.info("Configuring Security Filter Chain");
+    @Order(1)
+    public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
+        log.info("Configuring API Security Filter Chain");
 
         http
+            // Only apply to API endpoints
+            .securityMatcher("/api/**")
+
             // Disable CSRF for stateless JWT authentication
             .csrf(AbstractHttpConfigurer::disable)
 
             // Enable CORS
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            // Stateless session management
+            // Stateless session management for API
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-            // Configure authorization rules
+            // Configure authorization rules for API
             .authorizeHttpRequests(authorize -> authorize
-                // Public endpoints - no authentication required
-                .requestMatchers(
-                    "/api/auth/**",
-                    "/actuator/health",
-                    "/actuator/info",
-                    "/v3/api-docs/**",
-                    "/swagger-ui/**",
-                    "/swagger-ui.html",
-                    "/swagger-resources/**",
-                    "/webjars/**"
-                ).permitAll()
+                // Public API endpoints - no authentication required
+                .requestMatchers("/api/auth/**").permitAll()
 
                 // OPTIONS requests for CORS preflight
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
 
-                // All other endpoints require authentication
+                // All other API endpoints require authentication
                 .anyRequest().authenticated()
             )
 
@@ -91,7 +87,77 @@ public class SecurityConfig {
             // Add JWT filter before UsernamePasswordAuthenticationFilter
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-        log.info("Security Filter Chain configured successfully");
+        log.info("API Security Filter Chain configured successfully");
+
+        return http.build();
+    }
+
+    /**
+     * Configure Security Filter Chain for Web (Form-based)
+     */
+    @Bean
+    @Order(2)
+    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http) throws Exception {
+        log.info("Configuring Web Security Filter Chain");
+
+        http
+            // Apply to all non-API endpoints
+            .securityMatcher("/**")
+
+            // Enable CSRF protection for web forms
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/**") // Disable CSRF for API endpoints
+            )
+
+            // Session-based authentication for web
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+
+            // Configure authorization rules for web pages
+            .authorizeHttpRequests(authorize -> authorize
+                // Public web pages - no authentication required
+                .requestMatchers(
+                    "/",
+                    "/login",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/assets/**",
+                    "/webjars/**",
+                    "/actuator/health",
+                    "/actuator/info",
+                    "/v3/api-docs/**",
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/swagger-resources/**"
+                ).permitAll()
+
+                // All other web pages require authentication
+                .anyRequest().authenticated()
+            )
+
+            // Configure form-based login
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .defaultSuccessUrl("/", true)
+                .failureUrl("/login?error=true")
+                .permitAll()
+            )
+
+            // Configure logout
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout=true")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            )
+
+            // Configure authentication provider
+            .authenticationProvider(authenticationProvider());
+
+        log.info("Web Security Filter Chain configured successfully");
 
         return http.build();
     }

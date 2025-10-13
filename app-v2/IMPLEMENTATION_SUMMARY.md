@@ -289,7 +289,7 @@ Expected files:
 
 ### Database Configuration
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/hospital_db
+spring.datasource.url=jdbc:mysql://localhost:3306/hospital_v2_db
 spring.datasource.username=root
 spring.datasource.password=12345678
 spring.datasource.hikari.maximum-pool-size=10
@@ -359,7 +359,7 @@ The application follows a modular monolith architecture with clear separation of
 
 2. **Verify MySQL Database**
    - Ensure MySQL 8.0 is running on localhost:3306
-   - Ensure database `hospital_db` exists
+   - Ensure database `hospital_v2_db` exists
    - Verify credentials (root/12345678)
 
 3. **Run Application**
@@ -423,7 +423,7 @@ All files are located in: `/Users/rahulchauhan/Develop/git/Personal/Hospital-Man
 - [x] Java 17 LTS configuration
 - [x] All required dependencies included
 - [x] Package structure following modular monolith pattern
-- [x] application.properties configured for MySQL hospital_db
+- [x] application.properties configured for MySQL hospital_v2_db
 - [x] Main application class with @SpringBootApplication
 
 ### HMS-INF-002 ✅

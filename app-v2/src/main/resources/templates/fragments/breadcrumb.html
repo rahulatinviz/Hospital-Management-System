@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <nav th:fragment="breadcrumb" aria-label="breadcrumb" class="mt-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a th:href="@{/}"><i class="fas fa-home"></i> Home</a>
+            </li>
+            <li class="breadcrumb-item" th:if="${breadcrumb}" th:each="item : ${breadcrumb}"
+                th:classappend="${itemStat.last} ? 'active' : ''"
+                th:aria-current="${itemStat.last} ? 'page' : null">
+                <a th:if="${!itemStat.last}" th:href="${item.url}" th:text="${item.label}"></a>
+                <span th:if="${itemStat.last}" th:text="${item.label}"></span>
+            </li>
+        </ol>
+    </nav>
+</body>
+</html>

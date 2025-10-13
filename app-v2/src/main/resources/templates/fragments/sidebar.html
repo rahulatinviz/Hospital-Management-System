@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <nav th:fragment="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+        <div class="position-sticky pt-3">
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                <span>MAIN NAVIGATION</span>
+            </h6>
+
+            <!-- Admin Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('ADMIN')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/employees}" >
+                        <i class="fas fa-users"></i> Employee Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/rooms}" >
+                        <i class="fas fa-bed"></i> Room Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/admin/service-times}" >
+                        <i class="fas fa-clock"></i> Service Times
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Doctor Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('DOCTOR')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/doctor/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/doctor/patients}" >
+                        <i class="fas fa-user-injured"></i> Patients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/doctor/diseases}" >
+                        <i class="fas fa-notes-medical"></i> Disease Management
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Nurse Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('NURSE')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/nurse/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/nurse/service-times}" >
+                        <i class="fas fa-clock"></i> Service Times
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/nurse/patients}" >
+                        <i class="fas fa-user-injured"></i> Patients
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Pharmacist Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('PHARMACIST')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/pharmacy/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/pharmacy/drugs}" >
+                        <i class="fas fa-pills"></i> Drug Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/pharmacy/sales}" >
+                        <i class="fas fa-shopping-cart"></i> Drug Sales
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Receptionist Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('RECEPTIONIST')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reception/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reception/patients}" >
+                        <i class="fas fa-user-injured"></i> Patient Management
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/reception/bed-bookings}" >
+                        <i class="fas fa-bed"></i> Bed Bookings
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Accountant Menu -->
+            <ul class="nav flex-column" sec:authorize="hasRole('ACCOUNTANT')">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/accountant/dashboard}" >
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/accountant/billing}" >
+                        <i class="fas fa-file-invoice-dollar"></i> Billing
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/accountant/reports}" >
+                        <i class="fas fa-chart-bar"></i> Reports
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Common menu items for all authenticated users -->
+            <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted" sec:authorize="isAuthenticated()">
+                <span>GENERAL</span>
+            </h6>
+            <ul class="nav flex-column" sec:authorize="isAuthenticated()">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/messages}" >
+                        <i class="fas fa-envelope"></i> Messages
+                        <span class="badge bg-danger ms-2" th:if="${unreadMessages > 0}" th:text="${unreadMessages}"></span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/profile}" >
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</body>
+</html>

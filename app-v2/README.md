@@ -18,7 +18,7 @@ Before running the application, ensure you have:
 - **Java 17 LTS** installed
 - **Maven 3.9+** installed
 - **MySQL 8.0** server running on `localhost:3306`
-- Database `hospital_db` created
+- Database `hospital_v2_db` created
 - MySQL credentials: username=`root`, password=`12345678`
 
 ### Database Setup
@@ -32,7 +32,7 @@ mysql -u root -p
 Then execute:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS hospital_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS hospital_v2_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 The application will use the existing database tables from the legacy application.
@@ -147,7 +147,7 @@ Each module follows a layered architecture:
 Key configuration properties in `src/main/resources/application.properties`:
 
 - **Server:** Port 8080, context path `/api`
-- **Database:** MySQL connection to `hospital_db`
+- **Database:** MySQL connection to `hospital_v2_db`
 - **Connection Pool:** HikariCP (max 10, min 5, leak detection 60s)
 - **JPA:** Validate schema on startup
 - **Actuator:** Health and info endpoints enabled
