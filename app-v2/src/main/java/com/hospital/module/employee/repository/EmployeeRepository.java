@@ -67,9 +67,19 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>,
     boolean existsByEmailIgnoreCase(String email);
 
     /**
+     * Check if email exists (case-sensitive, for story spec compatibility)
+     */
+    boolean existsByEmail(String email);
+
+    /**
      * Check if username exists (including soft-deleted for unique validation)
      */
     boolean existsByUsernameIgnoreCase(String username);
+
+    /**
+     * Check if username exists (case-sensitive, for story spec compatibility)
+     */
+    boolean existsByUsername(String username);
 
     /**
      * Check if email exists excluding specific employee ID (for updates)

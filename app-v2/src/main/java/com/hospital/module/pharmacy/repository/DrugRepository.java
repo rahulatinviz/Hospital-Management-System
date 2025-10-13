@@ -1,10 +1,12 @@
 package com.hospital.module.pharmacy.repository;
 
 import com.hospital.module.pharmacy.entity.Drug;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,6 +28,16 @@ public interface DrugRepository extends JpaRepository<Drug, Long>,
     Optional<Drug> findByIdAndDeletedFalse(Long id);
     List<Drug> findAllByDeletedFalse();
     Page<Drug> findAllByDeletedFalse(Pageable pageable);
+
+    // ========== PESSIMISTIC LOCKING FOR CONCURRENCY CONTROL ==========
+    /**
+     * Find drug by ID with pessimistic write lock for concurrent sales
+     * Used in HMS-SVC-013: Drug Sales Processing
+     * Prevents race conditions in stock updates
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT d FROM Drug d WHERE d.id = :id AND d.deleted = false")
+    Optional<Drug> findByIdForUpdate(@Param("id") Long id);
 
     // ========== SEARCH QUERIES ==========
     List<Drug> findByNameContainingIgnoreCaseAndDeletedFalse(String name);

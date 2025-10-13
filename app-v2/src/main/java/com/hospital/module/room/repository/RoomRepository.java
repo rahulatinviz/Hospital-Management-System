@@ -2,11 +2,13 @@ package com.hospital.module.room.repository;
 
 import com.hospital.module.room.entity.Room;
 import com.hospital.module.room.entity.RoomType;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,6 +33,16 @@ public interface RoomRepository extends JpaRepository<Room, Long>,
     Optional<Room> findByIdAndDeletedFalse(Long id);
     List<Room> findAllByDeletedFalse();
     Page<Room> findAllByDeletedFalse(Pageable pageable);
+
+    // ========== PESSIMISTIC LOCKING FOR CONCURRENCY CONTROL ==========
+    /**
+     * Find room by ID with pessimistic write lock for concurrent bed bookings
+     * Used in HMS-SVC-019: Bed Booking Operation
+     * Prevents race conditions in bed allocation
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Room r WHERE r.id = :id AND r.deleted = false")
+    Optional<Room> findByIdForUpdate(@Param("id") Long id);
 
     // ========== BASIC QUERIES ==========
     Optional<Room> findByRoomNumberAndDeletedFalse(Integer roomNumber);
