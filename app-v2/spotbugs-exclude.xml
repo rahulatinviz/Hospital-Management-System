@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Exclude generated code -->
+    <Match>
+        <Package name="~.*\.generated\..*"/>
+    </Match>
+
+    <!-- Exclude test code from certain checks -->
+    <Match>
+        <Class name="~.*Test$"/>
+        <Bug pattern="DMI_HARDCODED_ABSOLUTE_FILENAME"/>
+    </Match>
+
+    <!-- Exclude entity classes from serialization warnings -->
+    <Match>
+        <Class name="~com\.hospital\.module\..*\.entity\..*"/>
+        <Bug pattern="SE_NO_SERIALVERSIONID"/>
+    </Match>
+
+    <!-- Exclude DTOs from serialization warnings -->
+    <Match>
+        <Class name="~com\.hospital\.module\..*\.dto\..*"/>
+        <Bug pattern="SE_NO_SERIALVERSIONID"/>
+    </Match>
+
+    <!-- Exclude configuration classes from certain checks -->
+    <Match>
+        <Class name="~com\.hospital\.common\.config\..*"/>
+        <Bug pattern="UWF_FIELD_NOT_INITIALIZED_IN_CONSTRUCTOR"/>
+    </Match>
+</FindBugsFilter>

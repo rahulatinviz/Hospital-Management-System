@@ -1,0 +1,12 @@
+target/
+!target/*.jar
+logs/
+*.log
+.git/
+.idea/
+.vscode/
+*.iml
+.env
+.DS_Store
+node_modules/
+.mvn/wrapper/maven-wrapper.jar
