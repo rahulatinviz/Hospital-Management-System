@@ -37,11 +37,14 @@ public class ShiftTime extends BaseAuditEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "From time is required")
-    @Column(name = "from_time", nullable = false)
-    private LocalTime fromTime;
+    @Column(name = "shift_name", length = 100)
+    private String shiftName;
 
-    @NotNull(message = "To time is required")
-    @Column(name = "to_time", nullable = false)
-    private LocalTime toTime;
+    @NotNull(message = "Start time is required")
+    @Column(name = "start_time", nullable = false)
+    private LocalTime startTime;
+
+    @NotNull(message = "End time is required")
+    @Column(name = "end_time", nullable = false)
+    private LocalTime endTime;
 }
