@@ -1,5 +1,9 @@
 package com.hospital.common.exception;
 
+import com.hospital.security.exception.InvalidCredentialsException;
+import com.hospital.security.exception.InvalidTokenException;
+import com.hospital.security.exception.RefreshTokenException;
+import com.hospital.security.exception.TokenExpiredException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -198,6 +202,121 @@ public class GlobalExceptionHandler {
         addCorrelationId(errorResponse, request);
 
         return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+    }
+
+    /**
+     * Handles InvalidCredentialsException - returns 401 Unauthorized
+     */
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(
+            InvalidCredentialsException ex,
+            HttpServletRequest request) {
+
+        log.error("Invalid credentials: {}", ex.getMessage());
+
+        ErrorResponse errorResponse = ErrorResponse.of(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        addCorrelationId(errorResponse, request);
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    /**
+     * Handles TokenExpiredException - returns 401 Unauthorized
+     */
+    @ExceptionHandler(TokenExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleTokenExpiredException(
+            TokenExpiredException ex,
+            HttpServletRequest request) {
+
+        log.error("Token expired: {}", ex.getMessage());
+
+        ErrorResponse errorResponse = ErrorResponse.of(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        addCorrelationId(errorResponse, request);
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    /**
+     * Handles InvalidTokenException - returns 401 Unauthorized
+     */
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTokenException(
+            InvalidTokenException ex,
+            HttpServletRequest request) {
+
+        log.error("Invalid token: {}", ex.getMessage());
+
+        ErrorResponse errorResponse = ErrorResponse.of(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        addCorrelationId(errorResponse, request);
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    /**
+     * Handles RefreshTokenException - returns 401 Unauthorized
+     */
+    @ExceptionHandler(RefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleRefreshTokenException(
+            RefreshTokenException ex,
+            HttpServletRequest request) {
+
+        log.error("Refresh token error: {}", ex.getMessage());
+
+        ErrorResponse errorResponse = ErrorResponse.of(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        addCorrelationId(errorResponse, request);
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
+    }
+
+    /**
+     * Handles BedNotAvailableException - returns 400 Bad Request
+     */
+    @ExceptionHandler(BedNotAvailableException.class)
+    public ResponseEntity<ErrorResponse> handleBedNotAvailableException(
+            BedNotAvailableException ex,
+            HttpServletRequest request) {
+
+        log.error("Bed not available: {}", ex.getMessage());
+
+        ErrorResponse errorResponse = ErrorResponse.of(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        addCorrelationId(errorResponse, request);
+
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
     /**

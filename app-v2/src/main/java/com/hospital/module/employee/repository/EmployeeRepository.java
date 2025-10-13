@@ -62,6 +62,16 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>,
     Optional<Employee> findByUsernameIgnoreCaseAndDeletedFalse(String username);
 
     /**
+     * Find employee by email (for authentication - includes soft-deleted)
+     */
+    Optional<Employee> findByEmail(String email);
+
+    /**
+     * Find employee by username (for authentication - includes soft-deleted)
+     */
+    Optional<Employee> findByUsername(String username);
+
+    /**
      * Check if email exists (including soft-deleted for unique validation)
      */
     boolean existsByEmailIgnoreCase(String email);
